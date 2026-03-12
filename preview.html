@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Web OS</title>
+
+<style>
+body{
+margin:0;
+font-family:sans-serif;
+background:#1e1e2f;
+height:100vh;
+overflow:hidden;
+}
+
+/* Desktop */
+
+#desktop{
+height:calc(100vh - 50px);
+display:flex;
+flex-wrap:wrap;
+align-content:flex-start;
+padding:10px;
+gap:20px;
+}
+
+/* Desktop icons */
+
+.desktopApp{
+width:70px;
+text-align:center;
+color:white;
+cursor:pointer;
+}
+
+.desktopApp img{
+width:48px;
+height:48px;
+}
+
+/* Taskbar */
+
+#taskbar{
+position:fixed;
+bottom:0;
+width:100%;
+height:50px;
+background:#111;
+display:flex;
+align-items:center;
+padding:5px;
+gap:8px;
+}
+
+/* Launcher */
+
+#launcher{
+width:40px;
+height:40px;
+background:#333;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+}
+
+/* Minimized apps area */
+
+#taskApps{
+display:flex;
+gap:5px;
+}
+
+/* Minimized window button */
+
+.taskApp{
+background:#444;
+color:white;
+padding:5px 10px;
+border-radius:4px;
+cursor:pointer;
+}
+
+/* Popup menu */
+
+#menu{
+position:fixed;
+bottom:55px;
+left:5px;
+background:#222;
+padding:10px;
+border-radius:6px;
+display:none;
+flex-direction:column;
+gap:8px;
+}
+
+.menuApp{
+color:white;
+cursor:pointer;
+display:flex;
+align-items:center;
+gap:8px;
+}
+
+.menuApp img{
+width:24px;
+height:24px;
+}
+
+/* Window */
+
+.window{
+position:absolute;
+width:350px;
+height:220px;
+background:white;
+border-radius:8px;
+box-shadow:0 10px 20px rgba(0,0,0,0.4);
+overflow:hidden;
+}
+
+.titlebar{
+background:#444;
+color:white;
+padding:6px;
+cursor:move;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.buttons span{
+margin-left:8px;
+cursor:pointer;
+}
+
+.fullscreen{
+width:100vw !important;
+height:calc(100vh - 50px) !important;
+top:0 !important;
+left:0 !important;
+border-radius:0;
+}
+</style>
+</head>
+
+<body>
+
+<div id="desktop"></div>
+<div id="menu"></div>
+
+<div id="taskbar">
+
+<div id="launcher">☰</div>
+
+<div id="taskApps"></div>
+
+</div>
+
+<script>
+
+/* -------- ADD APPS HERE -------- */
+
+const apps=[
+
+{
+name:"App 1",
+icon:"blank.png",
+content:`Hello from App 1`
+},
+
+{
+name:"Notes",
+icon:"blank.png",
+content:`<textarea style="width:100%;height:150px;"></textarea>`
+}
+
+];
+
+/* ------------------------------ */
+
+const desktop=document.getElementById("desktop");
+const menu=document.getElementById("menu");
+const taskApps=document.getElementById("taskApps");
+
+/* Desktop icons */
+
+apps.forEach(app=>{
+
+const icon=document.createElement("div");
+icon.className="desktopApp";
+
+icon.innerHTML=`
+<img src="${app.icon}">
+<div>${app.name}</div>
+`;
+
+icon.onclick=()=>openApp(app);
+
+desktop.appendChild(icon);
+
+});
+
+/* Popup menu */
+
+apps.forEach(app=>{
+
+const item=document.createElement("div");
+item.className="menuApp";
+
+item.innerHTML=`
+<img src="${app.icon}">
+${app.name}
+`;
+
+item.onclick=()=>openApp(app);
+
+menu.appendChild(item);
+
+});
+
+/* Toggle launcher menu */
+
+document.getElementById("launcher").onclick=()=>{
+menu.style.display=menu.style.display==="flex"?"none":"flex";
+};
+
+let count=0;
+
+/* Open window */
+
+function openApp(app){
+
+count++;
+
+const win=document.createElement("div");
+win.className="window";
+
+win.style.top=(80+count*20)+"px";
+win.style.left=(80+count*20)+"px";
+
+win.innerHTML=`
+<div class="titlebar">
+${app.name}
+<div class="buttons">
+<span onclick="minimize(this)">🟡</span>
+<span onclick="maximize(this)">🟢</span>
+<span onclick="this.closest('.window').remove()">❌</span>
+</div>
+</div>
+<div style="padding:10px">${app.content}</div>
+`;
+
+document.body.appendChild(win);
+
+drag(win);
+
+}
+
+/* Drag windows */
+
+function drag(el){
+
+const bar=el.querySelector(".titlebar");
+
+let offsetX=0,offsetY=0,isDown=false;
+
+bar.onmousedown=e=>{
+isDown=true;
+offsetX=e.clientX-el.offsetLeft;
+offsetY=e.clientY-el.offsetTop;
+};
+
+document.onmouseup=()=>isDown=false;
+
+document.onmousemove=e=>{
+if(!isDown)return;
+el.style.left=(e.clientX-offsetX)+"px";
+el.style.top=(e.clientY-offsetY)+"px";
+};
+
+}
+
+/* Minimize */
+
+function minimize(btn){
+
+const win=btn.closest(".window");
+
+win.style.display="none";
+
+const task=document.createElement("div");
+task.className="taskApp";
+task.textContent=win.querySelector(".titlebar").childNodes[0].textContent.trim();
+
+task.onclick=()=>{
+win.style.display="block";
+task.remove();
+};
+
+taskApps.appendChild(task);
+
+}
+
+/* Maximize */
+
+function maximize(btn){
+
+const win=btn.closest(".window");
+
+win.classList.toggle("fullscreen");
+
+}
+
+</script>
+
+</body>
+</html>
